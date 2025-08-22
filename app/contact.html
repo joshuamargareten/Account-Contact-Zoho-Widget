@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="./css/main.css" rel="stylesheet" />
+</head>
+
+<body>
+
+    <div id="contact-info">
+        <div id="account-icon" class="account-icon">
+            <!-- JS will insert either favicon <img> or initials <span> -->
+        </div>
+    </div>
+
+
+    <script src="https://js.zohostatic.com/support/developer_sdk/v1/js/ZohoDeskClientSDK.min.js"></script>
+    <script src="./js/functions.js"></script>
+    <script>
+
+        // Get Elements
+        const contactElement = document.getElementById('contact-info');
+        const iconContainer = document.getElementById('account-icon');
+
+        // Main Flow
+        document.addEventListener("TEKLINK_READY", async () => {
+
+            const contact = await TEKLINK.fetchContact();
+            const layout = await TEKLINK.fetchLayout(contact.layoutDetails.id);
+
+            const contactName = `${contact.firstName ? contact.firstName : ''} ${contact.lastName ? contact.lastName : ''}`;
+            const initials = contactName.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+            iconContainer.textContent = initials || '??';
+
+            layout.sections.forEach(section => {
+                const newSection = document.createElement("section");
+                const sectionHeader = document.createElement("h2");
+                sectionHeader.innerText = section.name;
+                newSection.appendChild(sectionHeader);
+                section.fields.forEach(field => {
+                    if (field.type !== "LookUp") {
+                        let elem;
+                        if (contact[field?.apiName]) {
+                            elem = contact[field?.apiName];
+                        } else if (contact.cf[field?.apiName]) {
+                            elem = contact.cf[field?.apiName];
+                        }
+                        if (elem) {
+                            switch (field.type) {
+                                case "Email":
+                                    elem = `<a href="mailto:${elem}" target="_blank">${elem}</a>`
+                                    break;
+                                case "Phone":
+                                    elem = `<a href="tel:${elem}" target="_blank">${elem}</a>`
+                                    break;
+                                case "URL":
+                                    elem = `<a class="open-url" href="${elem}" target="_blank">${field.displayLabel}</a>`
+                                    break;
+                                default:
+                                    break;
+                            }
+                            if (field.type !== 'URL') {
+                                const newField = document.createElement("label");
+                                newField.innerText = field.displayLabel;
+                                newSection.appendChild(newField);
+                            }
+                            const newInfo = document.createElement("div");
+                            newInfo.setAttribute("disabled", true);
+                            newInfo.innerHTML = elem;
+                            newSection.appendChild(newInfo);
+                        }
+                    }
+                });
+                contactElement.appendChild(newSection);
+            });
+
+        });
+    </script>
+
+    <script src="./js/extension.js" charset="utf-8"></script>
+</body>
+
+</html>

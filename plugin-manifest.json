@@ -1,0 +1,45 @@
+{
+  "locale": ["en"],
+  "service": "DESK",
+  "storage": true,
+  "modules": {
+    "widgets": [
+      {
+        "location": "desk.ticket.detail.lefttab",
+        "url": "/app/contact.html",
+        "name": "Contact Information",
+        "logo": "/app/img/contact.png"
+      },
+      {
+        "location": "desk.ticket.detail.lefttab",
+        "url": "/app/account.html",
+        "name": "Account Information",
+        "logo": "/app/img/account.png"
+      }
+    ]
+  },
+  "cspDomains": {
+    "connect-src": ["https://www.google.com"]
+  },
+  "zohoAuthorisation": {
+    "type": "connectors",
+    "connectionLinkName": "zohodesk2",
+    "connectionName": "Zoho Desk",
+    "serviceName": "zlabs_integration",
+    "userAccess": false,
+    "isUserDefinedService": false,
+    "sharedBy": "821961013",
+    "scope": [
+      "Desk.basic.READ",
+      "Desk.contacts.READ",
+      "Desk.extensions.ALL",
+      "Desk.search.READ",
+      "Desk.settings.READ",
+      "Desk.tickets.READ"
+    ]
+  },
+  "connectors": [],
+  "config": [],
+  "moduleSupport": true,
+  "whiteListedDomains": ["https://desk.zoho.com", "https://www.google.com"]
+}
